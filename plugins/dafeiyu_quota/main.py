@@ -21,6 +21,20 @@ CRISIS_TERMS = ('自杀', '跳楼', '想死', '活不下去', '不想活', '轻�
 NOTICE = '（备注：每天最多聊 75 条，聊满了明天再来。）'
 EXHAUSTED = '今天跟你聊满 75 条啦 再说下去我就要断粮了 明天再来找我吧'
 
+# A bare quantity inside a longer question (e.g. days or homework) is not
+# a request for the chat balance. Match the entire utterance and its unit.
+BALANCE_REQUEST = re.compile(
+    r'(?:(?:哦鲸鲸|鲸鲸|大肥鱼)[，,]?)?(?:请问|查一下|查查|看看|帮我查一下)?'
+    r'(?:今天|今日|现在|这次)?(?:我俩|我们|咱俩|咱们|我|你)?(?:今天|今日|现在)?(?:的)?'
+    r'(?:'
+    r'(?:查|查询)?(?:剩余)?(?:私聊|聊天|回复|消息)?(?:额度|剩余次数)'
+    r'|(?:还(?:能|可以)|可以)(?:发送|回复|发|聊|说)(?:给我)?(?:多少|几)(?:条|次|句)?(?:消息|回复|话)?'
+    r'|(?:还剩下?|还有|剩下?|剩余)(?:多少|几)(?:次|条|句)(?:私聊|聊天|回复|发言|消息)?(?:额度)?'
+    r'|(?:还剩下?|还有|剩下?|剩余)(?:多少|几)(?:私聊|聊天|回复|消息)?(?:额度|次数|条数|消息)'
+    r'|(?:私聊|聊天|回复|消息)?(?:额度|次数|条数)(?:还剩下?|还有|剩下?|剩余|有|是)(?:多少|几)(?:条|次|句)?'
+    r')(?:了|吗|呢|呀|啊|啦|嘛|吧|呗|喔|哦)*[？?!！。~～]*'
+)
+
 
 STATE_PATH = Path(__file__).resolve().parents[2] / 'dafeiyu_quota.json'
 
@@ -44,7 +58,7 @@ def add_sent(qq, amount=1):
         data[str(qq)] = entry
 
 
-@register('dafeiyu_quota', 'Local', 'Per-friend daily reply quota for non-owners', '1.0.0')
+@register('dafeiyu_quota', 'Local', 'Per-friend daily reply quota for non-owners', '1.1.0')
 class Quota(Star):
     def __init__(self, context):
         super().__init__(context)
@@ -225,7 +239,7 @@ class Quota(Star):
                 logger.warning('Whale private outbox watch failed: %s', type(exc).__name__)
             await asyncio.sleep(3)
 
-    @filter.event_message_type(filter.EventMessageType.PRIVATE_MESSAGE, priority=9600)
+    @filter.event_message_type(filter.EventMessageType.PRIVATE_MESSAGE, priority=9830)
     async def gate(self, event):
         if event.get_platform_id() != 'dafeiyu-qq':
             return
@@ -280,13 +294,7 @@ class Quota(Star):
             entry['first_seen'] = added
         limit, grace = self.limits()
         limit = self.limit_for(sender)
-        remaining_ask = re.search(
-            r'(?:还有|还剩|剩余|剩).{0,6}(?:几次|多少|几条|多少次|多少条|\d+\s*次)'
-            r'|(?:额度|次数|条数).{0,6}(?:还剩|剩余|还有)'
-            r'|还能(?:发|聊|说).{0,4}(?:几次|多少|几条)',
-            text,
-        )
-        if remaining_ask:
+        if len(text) <= 60 and BALANCE_REQUEST.fullmatch(''.join(text.split())):
             remaining = max(0, limit - int(entry.get('count', 0)))
             data[sender] = entry
             self.save_state({sender: entry})
@@ -315,8 +323,12 @@ class Quota(Star):
             return
         data[sender] = entry
         self.save_state({sender: entry})
+        if callable(setter := getattr(event, 'set_extra', None)):
+            setter('dafeiyu_remaining', limit - int(entry.get('count', 0)))
+            if not entry.get('count'):
+                setter('dafeiyu_initial_limit', limit)
 
-    @filter.on_decorating_result()
+    @filter.on_decorating_result(priority=-100)
     async def first_reply_notice(self, event):
         if event.get_platform_id() != 'dafeiyu-qq' or event.get_group_id():
             return
@@ -327,16 +339,16 @@ class Quota(Star):
         if not result or not result.chain:
             return
         getter = getattr(event, 'get_extra', None)
-        if callable(getter) and getter('skip_quota_count'):
+        if not callable(getter) or getter('skip_quota_count'):
             return
-        if not event.get_extra('dafeiyu_delivery_meter_armed'):
+        if not getter('dafeiyu_delivery_meter_armed'):
             original_send = event.send
 
             async def metered_send(message):
                 # Only a successful adapter call is charged. A raised exception
                 # leaves the count unchanged and propagates to the pipeline.
                 await original_send(message)
-                if event.get_extra('skip_quota_count'):
+                if getter('skip_quota_count'):
                     return
                 amount = sum(
                     1 for part in message.chain

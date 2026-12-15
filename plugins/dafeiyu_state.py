@@ -20,7 +20,8 @@ def transaction(path, default=dict):
     with open(str(path) + '.lock', 'a+b') as lock:
         lock.seek(0, 2)
         if lock.tell() == 0:
-            lock.write(b'0'); lock.flush()
+            lock.write(b'0')
+            lock.flush()
         deadline = time.monotonic() + 5
         while True:
             try:
@@ -33,15 +34,31 @@ def transaction(path, default=dict):
                 time.sleep(0.02)
         temp = None
         try:
-            value = json.loads(path.read_text(encoding='utf-8')) if path.exists() else default()
+            before = path.read_text(encoding='utf-8') if path.exists() else None
+            value = json.loads(before) if before is not None else default()
             if not isinstance(value, type(default())):
                 raise ValueError('Invalid state format: ' + path.name)
             yield value
+            # Idle polls must remain under the same lock as claims. On Windows
+            # even a short concurrent read can block the writer's replacement.
+            updated = json.dumps(value, ensure_ascii=False, indent=2)
+            if before == updated:
+                return
             fd, temp = tempfile.mkstemp(prefix=path.name + '.', suffix='.tmp', dir=path.parent)
             with os.fdopen(fd, 'w', encoding='utf-8') as out:
-                json.dump(value, out, ensure_ascii=False, indent=2)
-                out.flush(); os.fsync(out.fileno())
-            os.replace(temp, path)
+                out.write(updated)
+                out.flush()
+                os.fsync(out.fileno())
+            # Other consumers, including the read-only desktop, do not take
+            # this lock. Retry only the atomic rename, never the transaction.
+            for attempt in range(6):
+                try:
+                    os.replace(temp, path)
+                    break
+                except PermissionError as exc:
+                    if attempt == 5 or getattr(exc, 'winerror', None) not in (5, 32):
+                        raise
+                    time.sleep(0.005 * (attempt + 1))
         finally:
             if temp and os.path.exists(temp):
                 os.unlink(temp)
@@ -75,6 +92,8 @@ def claim_notice(path):
         path: Queue file.
     """
     import uuid
+    if not Path(path).is_file():
+        return None
     with transaction(path, list) as items:
         for item in items:
             if item.get('status', 'pending') == 'pending':

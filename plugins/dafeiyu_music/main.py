@@ -17,6 +17,7 @@ from astrbot.api.event import AstrMessageEvent, filter
 from astrbot.api.message_components import File, Image, Record
 from astrbot.core.message.message_event_result import MessageChain
 from astrbot.api.star import Star, register
+from data.plugins.dafeiyu_group.helper import DECLINE_SEARCH, needs_search
 from data.plugins.dafeiyu_quota.main import add_sent
 
 MUSIC_PLUGIN = 'astrbot_plugin_listen_music'
@@ -961,6 +962,10 @@ class Music(Star):
             return
         text = _plain_text(event)
         if not text:
+            return
+        # Leave web lookups and ordinary requests for speech or stickers to chat.
+        if (needs_search(text) or DECLINE_SEARCH.search(text)
+                or re.search(r'(?:语音|你(?:的)?声音|表情包|听你说话)', text)):
             return
         self._remember(event, text)
         explicit = bool(INTENT.search(text))

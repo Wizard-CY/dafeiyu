@@ -1,3 +1,4 @@
+import asyncio
 import base64
 import io
 import hashlib
@@ -12,6 +13,8 @@ from PIL import Image, ImageChops, ImageStat
 from astrbot.api import logger
 from astrbot.api.event import filter
 from astrbot.api.star import Star, register
+
+from data.plugins.dafeiyu_stickers import tags as sticker_tags
 
 TZ_OFFSET = timedelta(hours=8)
 MAX_FILES = 600
@@ -141,7 +144,7 @@ def image_hash(raw):
     return value
 
 
-@register('dafeiyu_stickers', 'Local', 'Collect stickers from chats into a shared library', '1.0.0')
+@register('dafeiyu_stickers', 'Local', 'Collect and tag stickers from chats into a shared library', '1.2.0')
 class StickerCollect(Star):
     def __init__(self, context):
         super().__init__(context)
@@ -155,6 +158,15 @@ class StickerCollect(Star):
         self.folder.mkdir(exist_ok=True)
         self.daily.mkdir(parents=True, exist_ok=True)
         self.block_missing()
+        try:
+            counts = sticker_tags.stats()
+            logger.info('Whale sticker tags: total=%d safe=%d', counts['total'], counts['safe'])
+            sticker_tags.start_worker()
+            queued = sticker_tags.backfill(limit=30, scopes=('collected', 'fish'))
+            if queued:
+                logger.info('Whale sticker backfill queued: %d', queued)
+        except Exception as exc:
+            logger.warning('Whale sticker tagger unavailable: %s', type(exc).__name__)
         logger.info('Whale sticker plugin initialized, folder=%s daily=%s', self.folder, self.daily)
 
     def load_index(self):
@@ -244,7 +256,7 @@ class StickerCollect(Star):
             encoded = await part.convert_to_base64()
             return base64.b64decode(encoded)
         except Exception:
-            return self.fetch(part)
+            return await asyncio.to_thread(self.fetch, part)
 
     def fetch(self, part):
         """Read the raw bytes of one image component.
@@ -291,8 +303,8 @@ class StickerCollect(Star):
         priority=9500,
     )
     async def collect(self, event):
-        if any(type(part).__name__ == 'Image' for part in event.get_messages()):
-            logger.info('Whale sticker entry: platform=%s sender=%s', event.get_platform_id(), event.get_sender_id())
+        if getattr(event, '_dafeiyu_image_bytes', None) is not None:
+            return
         if event.get_platform_id() != 'dafeiyu-qq':
             return
         if str(event.get_sender_id()) == str(event.get_self_id()):
@@ -301,10 +313,14 @@ class StickerCollect(Star):
         if not images:
             return
         logger.info('Whale sticker candidate: %d image(s) from %s', len(images), event.get_sender_id())
-        self.block_missing()
-        stored = self.load_index()
+        # Store the result on the incoming event, not a shared plugin instance.
+        # The private prompt and group handler may revisit this very same event.
+        event._dafeiyu_image_bytes = b''
+        pending = []
         for part in images[:3]:
             raw = await self.fetch_async(part)
+            if not event._dafeiyu_image_bytes and raw:
+                event._dafeiyu_image_bytes = raw
             if not raw:
                 logger.info('Whale sticker skip: could not read image (%s)', getattr(part, 'file', '')[:60])
                 continue
@@ -321,14 +337,25 @@ class StickerCollect(Star):
                 if not width or not height or max(width, height) > SIDE_LIMIT or len(raw) > PHOTO_LIMIT:
                     logger.info('Whale sticker skip: photo-like %s (%dx%d, %d bytes)', ext, width, height, len(raw))
                     continue
+            pending.append((raw, ext))
+        if not pending:
+            return
+        # Finish all network awaits before reading the mutable index. This avoids
+        # losing another sender's new entry when image downloads overlap.
+        self.block_missing()
+        stored = self.load_index()
+        changed = False
+        for raw, ext in pending:
             digest = hashlib.md5(raw).hexdigest()[:16]
+            if digest in stored:
+                continue
             fingerprint = image_hash(raw)
             name = digest + ext
             day = datetime.now(timezone(TZ_OFFSET)).strftime('%Y-%m-%d')
             day_folder = self.daily / day
             day_folder.mkdir(parents=True, exist_ok=True)
             target = day_folder / name
-            if digest in stored or target.exists():
+            if target.exists():
                 continue
             duplicate = False
             for entry in stored.values():
@@ -376,8 +403,14 @@ class StickerCollect(Star):
                 'at': datetime.now().astimezone().strftime('%Y-%m-%d %H:%M:%S'),
             }
             logger.info('Whale sticker collected: %s (%d bytes)', name, len(raw))
-        self.save_index(stored)
-        self.trim()
+            changed = True
+            try:
+                sticker_tags.enqueue(target, 'collected')
+            except Exception as exc:
+                logger.info('Whale sticker tag queue skipped: %s', type(exc).__name__)
+        if changed:
+            self.save_index(stored)
+            self.trim()
 
     def trim(self):
         files = sorted(self.folder.glob('*.*'), key=lambda p: p.stat().st_mtime)

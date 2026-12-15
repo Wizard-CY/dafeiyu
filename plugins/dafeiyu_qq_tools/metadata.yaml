@@ -1,0 +1,8 @@
+name: dafeiyu_qq_tools
+display_name: 大肥鱼群聊快捷指令
+desc: 启用聊天的群里直接 @ 大肥鱼查日期、掷骰、抛硬币或随机抽选，沿用群开关和额度。
+version: 1.0.0
+author: Local
+support_platforms:
+  - aiocqhttp
+astrbot_version: ">=4.29,<5"
