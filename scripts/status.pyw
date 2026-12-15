@@ -221,7 +221,8 @@ def hero_photo(w, h, ready=True):
         wd.line(pts, fill=(130, 225, 255, 24 + k * 9), width=2)
     base = Image.alpha_composite(base, waves)
     try:
-        icon = Image.open(Path(__file__).resolve().parent / '大肥鱼.ico').convert('RGBA')
+        with Image.open(Path(__file__).resolve().parent / '大肥鱼.ico') as handle:
+            icon = handle.convert('RGBA')
         icon.thumbnail((int(h * 2.45), int(h * 2.45)), Image.LANCZOS)
         alpha = icon.getchannel('A').point(lambda v: int(v * 0.17))
         ink = Image.new('RGBA', icon.size, (255, 255, 255, 0))
@@ -272,7 +273,7 @@ def card_photo(w, h, radius=16, fill=CARD, border=BORDER, shadow=8, accent=None)
     draw.rounded_rectangle((0, 0, body.width - 1, body.height - 1), radius=radius, outline=border, width=1)
     draw.rounded_rectangle((1, 1, body.width - 2, body.height - 2), radius=radius - 1,
                            outline=(255, 255, 255, 9), width=1)
-    if accent:
+    if accent and body.height >= 21 and body.width >= 5:
         draw.rounded_rectangle((1, 10, 4, body.height - 11), radius=2, fill=accent)
     img.alpha_composite(body, (shadow, shadow))
     return _cache_put(key, img)
@@ -1921,6 +1922,10 @@ class OverviewPage(tk.Frame):
             ('常用操作', [('启动上线', app.start, 'primary'),
                          ('结束下线', app.stop, 'danger'),
                          ('立即刷新', lambda: app.refresh(manual=True), 'ghost')]),
+            ('私聊指令 · 点击复制到剪贴板', [
+                (command, lambda cmd=command: self.copy_command(cmd), 'ghost')
+                for command in ('大肥鱼菜单', '我的待办', '聊天偏好', '来玩猜数字')
+            ]),
             ('账号与内容', [('QQ 登录二维码', app.show_qr, 'ghost'),
                            ('QQ 音乐登录', app.qq_login_menu, 'ghost'),
                            ('表情包管理', app.manage_stickers, 'ghost'),
@@ -1953,6 +1958,16 @@ class OverviewPage(tk.Frame):
         self.detail.tag_configure('bad', foreground=CORAL)
         self.detail.tag_configure('dim', foreground=DIM)
         self.detail.bind('<MouseWheel>', lambda e: (self.scroll.scroll_pixels(-e.delta / 120 * 80), 'break')[1])
+
+    def copy_command(self, command):
+        """Copy one example without invoking the QQ client or sending a message."""
+        try:
+            self.clipboard_clear()
+            self.clipboard_append(command)
+        except tk.TclError:
+            self.app.set_hint('剪贴板不可用，请稍后再试')
+            return
+        self.app.set_hint('已复制「' + command + '」，粘贴到好友私聊即可')
 
     def set_banner(self, text, kind='info'):
         self.banner_text = text
@@ -4366,7 +4381,8 @@ class StatusWindow:
                     canvas._photo = _photo(('avatar-mirror', 48), ring)
                     canvas.create_image(0, 0, anchor='nw', image=canvas._photo)
                     return
-                icon = Image.open(Path(__file__).resolve().parent / '大肥鱼.ico').convert('RGBA')
+                with Image.open(Path(__file__).resolve().parent / '大肥鱼.ico') as handle:
+                    icon = handle.convert('RGBA')
                 icon = icon.resize((40, 40), Image.LANCZOS)
                 ring = Image.new('RGBA', (48, 48), (0, 0, 0, 0))
                 draw = ImageDraw.Draw(ring)
@@ -4650,7 +4666,8 @@ class StatusWindow:
                 icon_path = Path(__file__).resolve().parent / '大肥鱼.ico'
                 if not icon_path.exists():
                     raise FileNotFoundError('找不到托盘图标：大肥鱼.ico')
-                image = Image.open(icon_path)
+                with Image.open(icon_path) as handle:
+                    image = handle.convert('RGBA')
                 tray_name = '大肥鱼 · 控制中心 · YunShan_You'
                 icon_id = 'dafeiyu'
             self._tray_image = image

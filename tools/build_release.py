@@ -31,8 +31,19 @@ IGNORE_NAMES = {
     '__pycache__', '.venv', 'backups', 'logs', 'cookie.json', 'browser_profile',
     'paths.local.ps1', 'data_v4.db', 'memory', 'profiles', 'friend_archive',
     'voice_cache', 'temp', 'dist', 'qr_login.png', 'RELEASING.md',
+    'dafeiyu_tasks.json', 'dafeiyu_reply_prefs.json', 'dafeiyu_privacy.json',
+    'dafeiyu_sticker_tags.json', 'dafeiyu_group_guard_started.json',
+    'dafeiyu_private_outbox.json', 'dafeiyu_friends.json', 'dafeiyu_quota.json',
+    'dafeiyu_group_memory.db', 'dafeiyu_group_memory.md', 'dafeiyu_groups.json',
+    'dafeiyu_group_limits.json', 'dafeiyu_group_settings.json', 'dafeiyu_group_controls.json',
+    'dafeiyu_group_counts.json', 'dafeiyu_memory.md', 'dafeiyu_pending_friends.json',
+    'collected_stickers', 'plugin_data',
 }
-IGNORE_SUFFIXES = ('.pyc', '.pyo', '.log', '.tmp', '.part', '.partial')
+IGNORE_SUFFIXES = ('.pyc', '.pyo', '.log', '.tmp', '.part', '.partial', '.json.lock')
+PUBLIC_ASSETS = (
+    'README.md', 'icon.ico', 'persona.md', 'social-preview.png',
+    'screenshots/chat.png', 'screenshots/status.png',
+)
 
 
 def ignore(dirname: str, names: list[str]) -> set[str]:
@@ -43,7 +54,7 @@ def ignore(dirname: str, names: list[str]) -> set[str]:
             skipped.add(name)
         elif name.endswith(IGNORE_SUFFIXES):
             skipped.add(name)
-        elif name.startswith('data_v4.db'):
+        elif name.startswith(('data_v4.db', 'dafeiyu_group_memory')):
             skipped.add(name)
     return skipped
 
@@ -107,11 +118,17 @@ def build(runtime: Path, out: Path, force: bool, with_qq: bool, with_listen_musi
     # 1) runtime and backend from the clean package
     copy_tree(runtime / 'runtime', target / 'runtime')
     copy_tree(runtime / 'backend', target / 'backend')
-    copy_tree(runtime / 'data', target / 'data')
+    # Keep a fresh library directory. Never distribute a maintainer's downloads.
+    (target / 'data' / 'music_library').mkdir(parents=True, exist_ok=True)
 
     # 2) repo-owned files win over the runtime's copies
     for name in COPY_ROOTS:
-        copy_tree(ROOT / name, target / name)
+        if name == 'assets':
+            for item in PUBLIC_ASSETS:
+                copy_file(ROOT / name / item, target / name / item)
+        else:
+            copy_tree(ROOT / name, target / name)
+    copy_file(ROOT / 'assets' / 'persona.md', target / 'runtime' / 'AstrBot-4.29.3' / 'data' / 'dafeiyu_character.md')
     for name in COPY_FILES:
         copy_file(ROOT / name, target / name)
 

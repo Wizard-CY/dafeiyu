@@ -5,6 +5,7 @@
 
 import sqlite3
 import zipfile
+from contextlib import closing
 from datetime import datetime
 from pathlib import Path
 
@@ -14,7 +15,7 @@ SCRIPTS = BASE / 'scripts'
 DEST = BASE / 'runtime' / 'backups'
 KEEP = 8
 SKIP_NAMES = {'__pycache__', 'dafeiyu_media', 'temp', 'logs', 'dist'}
-SKIP_SUFFIXES = ('.lock',)
+SKIP_SUFFIXES = ('.lock', '.tmp')
 
 
 def add_tree(archive, root, arc_prefix):
@@ -33,9 +34,8 @@ def add_tree(archive, root, arc_prefix):
 
 def sqlite_snapshot(source, target):
     """用 SQLite 在线备份接口取一致快照。"""
-    with sqlite3.connect(source) as src:
-        with sqlite3.connect(target) as dst:
-            src.backup(dst)
+    with closing(sqlite3.connect(source)) as src, closing(sqlite3.connect(target)) as dst:
+        src.backup(dst)
 
 
 def main():
@@ -57,7 +57,8 @@ def main():
             if (DATA / name).exists():
                 archive.write(DATA / name, 'data/' + name)
         for path in sorted(DATA.glob('dafeiyu_*')):
-            if path.is_file() and path.name not in ('dafeiyu_group_memory.db', 'dafeiyu_feed_snippet.txt'):
+            if (path.is_file() and not path.name.endswith(SKIP_SUFFIXES)
+                    and path.name not in ('dafeiyu_group_memory.db', 'dafeiyu_feed_snippet.txt')):
                 archive.write(path, 'data/' + path.name)
         if (DATA / 'stickers' / 'catalog.json').exists():
             archive.write(DATA / 'stickers' / 'catalog.json', 'data/stickers/catalog.json')

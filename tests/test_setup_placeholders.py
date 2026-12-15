@@ -80,3 +80,24 @@ def test_dry_run_does_not_write(tmp_path, monkeypatch, capsys) -> None:
 
     assert (data / 'cmd_config.json').read_text(encoding='utf-8') == before
     assert 'dry-run' in capsys.readouterr().out
+
+
+@pytest.mark.parametrize('folder', ['dist', 'python', 'cache'])
+def test_parent_directory_name_does_not_skip_plugin_setup(tmp_path, monkeypatch, folder):
+    root = tmp_path / folder / 'package'
+    data = make_tree(root)
+    plugin = data / 'plugins' / 'dafeiyu_guard' / 'main.py'
+    plugin.parent.mkdir(parents=True)
+    plugin.write_text("OWNER='1000000001'\nSELF='1000000000'\n", encoding='utf8')
+    task = data / 'dafeiyu_tasks.json'
+    task.write_text('{"1000000001":{}}', encoding='utf8')
+    monkeypatch.setattr(setup, 'BASE', root)
+    monkeypatch.setattr(setup, 'DATA', data)
+    monkeypatch.setattr(sys, 'argv', ['setup.py', '--bot', '710001', '--owner', '710002',
+                                     '--api', 'fixture', '--token', 'sample"with-quote'])
+    setup.main()
+    assert plugin.read_text(encoding='utf8') == "OWNER='710002'\nSELF='710001'\n"
+    assert task.read_text(encoding='utf8') == '{"1000000001":{}}'
+    settings = json.loads((data / 'cmd_config.json').read_text(encoding='utf8'))
+    assert settings['admins_id'] == ['710002']
+    assert settings['platform'][0]['ws_reverse_token'] == 'sample"with-quote'

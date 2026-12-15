@@ -27,7 +27,11 @@ SKIP_DIRS = {
     "installer", "backups", "logs", "cache", "native", "static", "worker",
     "__pycache__", "collected_stickers", ".venv",
 }
-SKIP_FILES = {"README.md", "NOTICE.md", "DISCLAIMER.md", "LICENSE"}
+SKIP_FILES = {
+    "README.md", "NOTICE.md", "DISCLAIMER.md", "LICENSE",
+    "dafeiyu_tasks.json", "dafeiyu_reply_prefs.json", "dafeiyu_privacy.json",
+    "dafeiyu_sticker_tags.json", "dafeiyu_group_guard_started.json",
+}
 TEXT_EXT = {".py", ".pyw", ".ps1", ".cmd", ".bat", ".json", ".md", ".yaml", ".yml", ".txt"}
 
 
@@ -66,7 +70,7 @@ def iter_targets():
                 continue
             if path.resolve() == self_path:
                 continue
-            if any(part in SKIP_DIRS for part in path.parts):
+            if any(part in SKIP_DIRS for part in path.relative_to(root).parts[:-1]):
                 continue
             if path.name in SKIP_FILES or path.suffix.lower() not in TEXT_EXT:
                 continue
@@ -98,15 +102,14 @@ def main() -> None:
     token = args.token or ""
 
     changed = []
+    accounts = {BOT_PLACEHOLDER: bot, OWNER_PLACEHOLDER: owner}
     for path in iter_targets():
         try:
             text, bom = read_text(path)
         except (UnicodeDecodeError, OSError):
             continue
         original = text
-        text = text.replace(BOT_PLACEHOLDER, bot).replace(OWNER_PLACEHOLDER, owner)
-        if token:
-            text = text.replace('"ws_reverse_token": ""', f'"ws_reverse_token": "{token}"')
+        text = re.sub(r"(?<!\d)100000000[01](?!\d)", lambda match: accounts[match[0]], text)
         if text != original:
             changed.append(str(path.relative_to(BASE)))
             if not args.dry_run:

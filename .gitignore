@@ -22,6 +22,12 @@ runtime/AstrBot-4.29.3/data/memory/
 runtime/AstrBot-4.29.3/data/dafeiyu_friends.json
 runtime/AstrBot-4.29.3/data/dafeiyu_quota.json
 runtime/AstrBot-4.29.3/data/dafeiyu_private_outbox.json
+dafeiyu_tasks.json
+dafeiyu_reply_prefs.json
+dafeiyu_privacy.json
+dafeiyu_sticker_tags.json
+dafeiyu_group_guard_started.json
+dafeiyu_*.json.lock
 runtime/AstrBot-4.29.3/data/dafeiyu_group_memory*
 runtime/AstrBot-4.29.3/data/voice_cache/
 runtime/AstrBot-4.29.3/data/collected_stickers/*
