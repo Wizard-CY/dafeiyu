@@ -1,4 +1,4 @@
-# 大肥鱼 2.0 控制中心 · 整理：YunShan_You（悠云山）
+# 大肥鱼 2.1.0 控制中心 · 整理：YunShan_You（悠云山）
 import ctypes
 import json
 import math
@@ -5487,8 +5487,8 @@ if __name__ == '__main__':
                         help='只探测：0=实例正常响应，1=实例在但没响应，2=没有实例')
     args = parser.parse_args()
     if args.mode == 'mirror':
-        # 2.0 发行包不包含镜像版，避免误开一个没有数据的窗口。
-        print('2.0 发行包不含镜像版，请使用主控制中心。')
+        # The public package ships only the primary control center.
+        print('本发行包不含镜像版，请使用主控制中心。')
         sys.exit(0)
     _port = _activation_port(args.mode)
     _instance_mutex = None

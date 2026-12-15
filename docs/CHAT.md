@@ -2,30 +2,31 @@
 
 ## 安装聊天更新
 
-已经用上本次源码的用户，直接在 QQ 好友私聊发送 `大肥鱼菜单`。旧版 2.0.1 用户可以用下面的方式更新，不必重新配置账号。
+**已有 2.1.0 完整包**，直接双击 `大肥鱼.cmd`。首次启动选 1 配置，选 3 检查环境，选 2 启动。安装成功后，在 QQ 好友私聊发送 `大肥鱼菜单`。详细步骤见 [安装指南](INSTALL.md)。
 
-1. 准备 [2.0.1 完整包](https://github.com/Wizard-CY/dafeiyu/releases/tag/v2.0.1)。已经安装的用户直接使用现有目录。先正常关闭聊天程序和托盘窗口，并备份需要保留的内容。
-2. [下载 main 源码](https://github.com/Wizard-CY/dafeiyu/archive/refs/heads/main.zip) 并解压到另一个目录。打开含 `tools` 的源码目录，在这里启动 PowerShell。
-3. 下面第一行换成你的完整包目录，里面应有 `VERSION`、`runtime` 和 `scripts`。先运行预览。
+**正在使用 2.0.1**，使用离线升级包就可以保留原有账号、群设置、语音设置、聊天数据库、自定义人设、个人待办和聊天偏好。升级过程中不登录 QQ，也不调用模型。
+
+1. 关闭聊天程序和托盘窗口。先备份重要资料，如果自己改过插件、脚本或说明文档，请额外留存。
+2. 下载 [2.0.1 → 2.1.0 离线升级包](https://github.com/Wizard-CY/dafeiyu/releases/download/v2.1.0/dafeiyu-2.1.0-update-from-2.0.1.zip)，**解压到另一个目录**。不要直接覆盖旧安装目录。
+3. 在解压出的目录里双击 `更新大肥鱼.cmd`。把旧版文件夹拖到提示窗口再按回车。旧目录中应有 `VERSION`、`runtime` 和 `scripts`。
+4. 先核对显示的目录和文件。输入 `Y` 确认更新，其他输入会取消。工具会备份将要替换的文件，将新文件写入原目录，并在校验后将版本更新为 2.1.0。
+5. 在原目录双击 `大肥鱼.cmd`，已配置的用户选 2 启动。无需再跑首次配置。重复应用相同版本时，文件一致就不会重写。
+
+如果出现管理员账号与插件主人不一致的提示，先核对旧版的账号配置。旧版向导在上级目录名为 `dist`、`python` 或 `cache` 时可能跳过插件初始化。如果还没有数据，请直接使用 [2.1.0 完整包](https://github.com/Wizard-CY/dafeiyu/releases/download/v2.1.0/dafeiyu-2.1.0-full.zip) 重新配置。已有数据的用户请保留原目录。
+
+### 命令行更新
+
+在解压后的升级包目录或对应版本的源码根目录打开 PowerShell，按自己的安装路径修改第一行。第一条 Python 命令只预览，第二条执行更新。
 
 ```powershell
 $package = 'D:\Apps\dafeiyu-2.0.1'
-& "$package\runtime\python\python.exe" .\tools\update_chat.py "$package"
+& "$package\runtime\python\python.exe" -I -B .\tools\update_chat.py "$package"
+& "$package\runtime\python\python.exe" -I -B .\tools\update_chat.py "$package" --apply
 ```
 
-核对列出的文件。更新会替换相关插件和三个脚本，如果改过这些源码，请先留好自己的版本。确认后在同一个 PowerShell 窗口执行。
+### 退回旧版本
 
-```powershell
-& "$package\runtime\python\python.exe" .\tools\update_chat.py "$package" --apply
-```
-
-4. 已配置的用户直接运行完整包的 `scripts\start.cmd`。新装用户先运行 `scripts\setup.cmd`，再按 [安装说明](INSTALL.md) 启动。私聊发 `大肥鱼菜单`，看到待办和猜数字就说明插件已加载。
-
-更新工具从现有插件读取机器人和主人账号，保留群开关、语音配置、聊天数据库、个人待办与自定义人设。预览只读，重复应用相同版本不会再改文件。不要把整个源码目录覆盖到完整包上，也不要对已配置的包直接执行开发用的 `sync_plugins.py`。
-
-**遇到账号不一致时**，请先检查管理员配置和插件里的主人账号。旧版向导在上级目录叫 `dist`、`python` 或 `cache` 时可能跳过插件。如果这是尚未用过的新安装，最简单的处理方式是重新解压干净的 2.0.1，先应用更新，再做首次配置。已有聊天数据的目录请保留。
-
-**需要退回时**，先关闭程序。工具在完整包的 `runtime\backups\chat-before-*.zip` 保存被替换的旧文件。取对应备份，按原相对路径还原旧文件，再对照压缩包里的 `new-files.txt` 移除这次新增的代码文件。请保留配置和个人数据。备份中可能包含账号信息，请勿公开。
+先关闭程序。工具在旧目录的 `runtime\backups\chat-before-*.zip` 保存被替换的文件，包括原版 `VERSION`。取对应备份，按原相对路径还原，再对照压缩包里的 `new-files.txt` 移除这次新增的代码文件。请保留个人数据和配置。备份中可能包含账号信息，请勿公开。
 
 ## 好友私聊
 

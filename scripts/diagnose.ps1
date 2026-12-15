@@ -1,4 +1,4 @@
-﻿# 大肥鱼 2.0 · 一键诊断
+﻿# 大肥鱼 2.1.0 · 一键诊断
 # 整理：YunShan_You（悠云山）
 # 生成 诊断报告.txt，不改动任何配置。
 param([switch]$NoOpen)
@@ -51,7 +51,7 @@ function Add-FileState {
 }
 
 try {
-    Add-Line '大肥鱼 2.0 · 诊断报告'
+    Add-Line '大肥鱼 2.1.0 · 诊断报告'
     Add-Line ('生成时间：' + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'))
     Add-Line ('整理：YunShan_You（悠云山）')
     Add-Line ('包目录：' + $baseDir)
@@ -114,15 +114,15 @@ try {
         'runtime\napcat-shell\napcat.mjs',
         'runtime\bin\node.exe',
         'runtime\bin\ffmpeg.exe',
-        'runtime\installer\QQ_9.9.36_260924_x64_01.exe'
+        'runtime\AstrBot-4.29.3\data\plugins\dafeiyu_style\pocket.py',
+        'runtime\AstrBot-4.29.3\data\plugins\dafeiyu_qq_tools\main.py'
     )) {
         Add-FileState (Join-Path $baseDir $rel)
     }
 
     Add-Section '下载锁定（Zone.Identifier）'
     foreach ($rel in @('scripts\start.ps1', 'runtime\python\python.exe',
-                       'runtime\napcat-shell\NapCatWinBootHook.dll',
-                       'runtime\installer\QQ_9.9.36_260924_x64_01.exe')) {
+                       'runtime\napcat-shell\NapCatWinBootHook.dll')) {
         $path = Join-Path $baseDir $rel
         if (-not (Test-Path -LiteralPath $path)) { continue }
         try {

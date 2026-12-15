@@ -24,7 +24,7 @@ if not exist "%~dp0start.ps1" (
   exit /b 1
 )
 
-echo Starting DaFeiYu 2.0 ... first start may take 1-2 minutes.
+echo Starting DaFeiYu 2.1.0 ... first start may take 1-2 minutes.
 powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File "%~dp0start.ps1" >>"%LOG%" 2>&1
 set "RC=%ERRORLEVEL%"
 >>"%LOG%" echo [%date% %time%] start.cmd exit=%RC%

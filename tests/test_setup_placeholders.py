@@ -48,6 +48,38 @@ def test_validate_qq_rejects_short_number() -> None:
         setup.validate_qq('123')
 
 
+@pytest.mark.parametrize('value', ['000000', '1000000000', '1000000001'])
+def test_validate_qq_rejects_placeholders(value):
+    with pytest.raises(SystemExit):
+        setup.validate_qq(value)
+
+
+def test_invalid_json_does_not_partly_configure_the_bot(tmp_path, monkeypatch):
+    data = make_tree(tmp_path)
+    (data / 'cmd_config.json').write_text('{', encoding='utf8')
+    monkeypatch.setattr(setup, 'BASE', tmp_path)
+    monkeypatch.setattr(setup, 'DATA', data)
+    monkeypatch.setattr(sys, 'argv', ['setup.py', '--bot', '710001', '--owner', '710002', '--api', 'fixture'])
+    with pytest.raises(SystemExit):
+        setup.main()
+    assert '1000000000' in (tmp_path / 'scripts/probe.ps1').read_text(encoding='utf8')
+    assert '1000000001' in (data / 'dafeiyu_character.md').read_text(encoding='utf8')
+
+
+def test_existing_different_account_is_untouched(tmp_path, monkeypatch):
+    data = make_tree(tmp_path)
+    guard = data / 'plugins/dafeiyu_guard/main.py'
+    guard.parent.mkdir(parents=True)
+    guard.write_text("OWNER = '710003'\nSELF = '710001'\n", encoding='utf8')
+    before = (data / 'cmd_config.json').read_bytes()
+    monkeypatch.setattr(setup, 'BASE', tmp_path)
+    monkeypatch.setattr(setup, 'DATA', data)
+    monkeypatch.setattr(sys, 'argv', ['setup.py', '--bot', '710001', '--owner', '710002', '--api', 'fixture'])
+    with pytest.raises(SystemExit):
+        setup.main()
+    assert (data / 'cmd_config.json').read_bytes() == before
+
+
 def test_main_replaces_placeholders(tmp_path, monkeypatch) -> None:
     data = make_tree(tmp_path)
     monkeypatch.setattr(setup, 'BASE', tmp_path)

@@ -15,7 +15,7 @@ body:
     attributes:
       label: 大肥鱼版本
       description: 在包根目录的 VERSION 文件里，或者控制中心「关于」
-      placeholder: "2.0.0"
+      placeholder: "2.1.0"
     validations:
       required: true
 

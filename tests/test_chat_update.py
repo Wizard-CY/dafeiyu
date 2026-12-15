@@ -1,6 +1,7 @@
 """Verify the source updater against small synthetic 2.0.1 installations."""
 
 import json
+import sys
 import zipfile
 from pathlib import Path
 
@@ -36,22 +37,29 @@ def test_preview_is_read_only_and_update_retains_local_state(installed):
     assert snapshot(installed) == before
     assert update_chat.DATA / "plugins/dafeiyu_style/tasks.py" in changes
     assert update_chat.DATA / "plugins/dafeiyu_qq_tools/main.py" in changes
-    assert all(p.suffix in (".py", ".pyw", ".yaml") for p in changes)
+    assert all(p.suffix in (".py", ".pyw", ".yaml", ".cmd", ".ps1", ".md") or p.name == "VERSION" for p in changes)
+    assert list(changes)[-1] == Path("VERSION")
     archive = update_chat.install(installed, changes)
     assert update_chat.plan(installed) == {}
     for path, original in before.items():
         if path not in changes:
             assert (installed / path).read_bytes() == original
     with zipfile.ZipFile(archive) as zf:
-        assert set(zf.namelist()) == {"scripts/status.pyw", "new-files.txt"}
+        assert set(zf.namelist()) == {"scripts/status.pyw", "VERSION", "new-files.txt"}
+        assert zf.read("VERSION").strip() == b"2.0.1"
         assert zf.read("scripts/status.pyw") == b"# local window"
         assert "dafeiyu_style/tasks.py" in zf.read("new-files.txt").decode()
     plugins = installed / update_chat.DATA / "plugins"
     assert "710002" in (plugins / "dafeiyu_style/main.py").read_text(encoding="utf8")
     assert "710001" in (plugins / "dafeiyu_quota/main.py").read_text(encoding="utf8")
     assert all(b"1000000001" not in item and b"1000000000" not in item
-               for path, item in changes.items() if path.name != "setup.py")
+               for path, item in changes.items() if path.name != "setup.py" and path.suffix != ".md")
     assert b'BOT_PLACEHOLDER = "1000000000"' in (installed / "scripts/setup.py").read_bytes()
+    assert (installed / "VERSION").read_text(encoding="utf8").strip() == "2.1.0"
+    launcher = (installed / "scripts/start.ps1").read_bytes()
+    assert launcher.startswith(b"\xef\xbb\xbf")
+    assert b"$botQQ = '710001'" in launcher
+    assert (installed / "大肥鱼.cmd").is_file()
 
 
 def test_write_failure_restores_existing_and_new_files(installed, monkeypatch):
@@ -96,3 +104,16 @@ def test_partially_configured_package_is_rejected(installed):
     with pytest.raises(ValueError, match="不一致"):
         update_chat.plan(installed)
     assert before == snapshot(installed)
+
+
+def test_update_prompt_is_reversible_until_confirmed(installed, monkeypatch):
+    monkeypatch.setattr(sys, "argv", ["update_chat.py", str(installed), "--interactive"])
+    before = snapshot(installed)
+    monkeypatch.setattr("builtins.input", lambda _: "")
+    assert update_chat.main() == 0
+    assert snapshot(installed) == before
+    monkeypatch.setattr("builtins.input", lambda _: "Y")
+    assert update_chat.main() == 0
+    assert update_chat.plan(installed) == {}
+    assert update_chat.main() == 0
+    assert len(list((installed / "runtime/backups").glob("chat-before-*.zip"))) == 1

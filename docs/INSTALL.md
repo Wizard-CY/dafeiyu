@@ -2,6 +2,10 @@
 
 这是大肥鱼的安装细则。根目录 [README.md](../README.md) 只做入口；安装细节以本文为准。
 
+**第一次使用**，请下载 [Windows x64 完整包](https://github.com/Wizard-CY/dafeiyu/releases/download/v2.1.0/dafeiyu-2.1.0-full.zip)。已有 2.0.1 的用户请看 [升级与回退](CHAT.md#安装聊天更新)。
+
+请把 ZIP 完整解压到短路径，进入 `dafeiyu-2.1.0` 文件夹。双击 `大肥鱼.cmd` 即可打开菜单。需要校验下载时，在下载目录打开 PowerShell 运行 `Get-FileHash .\dafeiyu-2.1.0-full.zip -Algorithm SHA256`，与 [发布页](https://github.com/Wizard-CY/dafeiyu/releases/tag/v2.1.0) 的校验值核对。
+
 ## 1. 环境
 
 - Windows 10 / 11，64 位。
@@ -16,6 +20,7 @@
 ## 2. 目录
 
 ```text
+大肥鱼.cmd                  首次配置、启动、检查和诊断菜单
 runtime\AstrBot-4.29.3      AstrBot 主程序 + data（插件、人设、配置）
 runtime\napcat-shell        NapCat / OneBot
 runtime\bin                 ffmpeg、node
@@ -31,7 +36,7 @@ scripts\backup.py           备份
 
 ## 3. 首次启动前
 
-1. 运行 `scripts\setup.cmd`，填机器人 QQ、主人 QQ、API Key。
+1. 菜单选 1，或者运行 `scripts\setup.cmd`。填机器人 QQ、主人 QQ 和 API Key。密钥输入不会回显。
    - 手动改也行：在 `runtime\AstrBot-4.29.3\data\` 和 `scripts\` 里替换 `1000000000` / `1000000001`。
    - 不要在 `runtime\python`、`runtime\AstrBot-4.29.3\astrbot`、`data\dist`、`node_modules` 里替换。
 2. 确认 `runtime\AstrBot-4.29.3\data\cmd_config.json` 里 `provider[0].model`（默认 `deepseek-flash`）和 API Key 对得上。
@@ -40,7 +45,7 @@ scripts\backup.py           备份
 
 ## 4. 安装 QQ 9.9.36
 
-NapCat 4.18.42 只支持 QQ 9.9.36。
+本包携带 NapCat 4.18.42，启动器按 QQ 9.9.36 适配。
 
 2.0.1 起完整包里不再附带 QQ 安装包，自己找 9.9.36 官方包。
 
@@ -56,6 +61,8 @@ Get-ItemProperty HKCU:\Software\Tencent\QQNT -Name version
 ```
 
 ## 5. 启动
+
+菜单选 3 只检查环境。选 2 才会启动服务，也可以按下面的方式进入。
 
 ```powershell
 scripts\start.cmd
@@ -73,7 +80,7 @@ scripts\start.cmd check
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\start.ps1
 ```
 
-启动失败时运行 `scripts\diagnose.cmd`，把根目录生成的 `诊断报告.txt` 和 `runtime\logs\launcher.log` 发给维护的人。
+启动失败时可在菜单选 4 生成 `诊断报告.txt`。报告可能包含本机路径、QQ 号和聊天片段。对外反馈前请先检查并打码，只截取有关错误。
 
 启动会拉起：
 
@@ -116,7 +123,7 @@ scripts\restart-ui.ps1 # 只重启托盘控制中心
 
 ## 9. 移动 / 换机器
 
-整个包目录（2.0.1 是 `dafeiyu-2.0.1`）一起拷走即可，所有路径都是相对的。到新机器后：
+先关闭运行中的程序，再把整个安装目录一起复制。全新安装的目录名是 `dafeiyu-2.1.0`，原地升级的目录名称保持不变。到新机器后按以下步骤操作。
 
 1. 装 QQ 9.9.36；
 2. 运行 `scripts\start.cmd`；

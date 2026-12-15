@@ -1,4 +1,4 @@
-﻿# 大肥鱼 2.0 · 一键启动
+﻿# 大肥鱼 2.1.0 · 一键启动
 # 整理：YunShan_You（悠云山）
 # 需要先按 README 第 2 节替换机器人 QQ 和主人 QQ。
 param([switch]$Nested, [switch]$CheckOnly)
@@ -13,7 +13,6 @@ $python = Join-Path $pyDir 'python.exe'
 $pythonw = Join-Path $pyDir 'pythonw.exe'
 $nodeExe = Join-Path $baseDir 'runtime\bin\node.exe'
 $statusScript = Join-Path $baseDir 'scripts\status.pyw'
-$qqInstaller = Join-Path $baseDir 'runtime\installer\QQ_9.9.36_260924_x64_01.exe'
 $logDir = Join-Path $baseDir 'runtime\logs'
 $logPath = Join-Path $logDir '启动.log'
 $botQQ = '1000000000'
@@ -178,7 +177,7 @@ Write-StartupLog ('模式：{0}；管理员：{1}；QQ：{2}；版本：{3}' -f
     $(if ($Nested) { '后台' } else { '手动' }), $isAdmin, $qqPath, $qqVersion)
 
 if ($CheckOnly) {
-    Write-Output '大肥鱼 2.0 · 启动环境检查'
+    Write-Output '大肥鱼 2.1.0 · 启动环境检查'
     Write-Output ('包目录：' + $baseDir)
     Write-Output ('目录里有空格：' + [bool]($baseDir -match ' '))
     Write-Output ('Python：' + $(if (Test-Path $python) { 'OK' } else { '缺失' }))
@@ -188,6 +187,11 @@ if ($CheckOnly) {
     Write-Output ('NapCat：' + $(if (Test-Path (Join-Path $napDir 'NapCatWinBootMain.exe')) { 'OK' } else { '缺失' }))
     Write-Output ('NapCat chunk：' + $(if (Test-Path (Join-Path $napDir 'conout-wiJ7YKRd.js')) { 'OK' } else { '缺失（会卡在注入阶段）' }))
     Write-Output ('Node：' + $(if (Test-Path $nodeExe) { 'OK' } else { '缺失（不影响聊天）' }))
+    Write-Output ('ffmpeg：' + $(if (Test-Path (Join-Path $baseDir 'runtime\bin\ffmpeg.exe')) { 'OK' } else { '缺失' }))
+    $pluginDir = Join-Path $astrDir 'data\plugins'
+    $pluginCount = @(Get-ChildItem -LiteralPath $pluginDir -Directory -Filter 'dafeiyu_*' -ErrorAction SilentlyContinue |
+        Where-Object { (Test-Path -LiteralPath (Join-Path $_.FullName 'main.py')) -and (Test-Path -LiteralPath (Join-Path $_.FullName 'metadata.yaml')) }).Count
+    Write-Output ('大肥鱼插件：' + $pluginCount + ' 个（完整包 19 个）')
     Write-Output ('QQ 路径：' + $(if ($qqPath) { $qqPath } else { '没找到' }))
     Write-Output ('QQ 版本：' + $(if ($qqVersion) { $qqVersion } else { '未知' }))
     Write-Output ('管理员：' + $isAdmin)
@@ -205,12 +209,7 @@ if ($CheckOnly) {
         }
     }
     Write-Output ('API Key 已填：' + ($keyCount -gt 0))
-    try {
-        $selfText = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'start.ps1') -Raw -Encoding UTF8
-        Write-Output ('机器人 QQ 还是占位符：' + [bool]($selfText -match "'1000000000'"))
-    }
-    catch {
-    }
+    Write-Output ('机器人 QQ 还是占位符：' + ($botQQ -eq ('10000' + '00000')))
     exit 0
 }
 
@@ -301,11 +300,11 @@ function Start-NapCat {
         return
     }
     if (-not $qqPath) {
-        Add-Problem ('找不到 QQ。请先安装 runtime\installer\QQ_9.9.36_260924_x64_01.exe，或参考 docs\CONFIGURATION.md 写 scripts\paths.local.ps1')
+        Add-Problem ('找不到 QQ。请自行安装 QQ 9.9.36，或参考 docs\CONFIGURATION.md 设置 scripts\paths.local.ps1。')
         return
     }
     if ($qqVersion -and ($qqVersion -notmatch '^9\.9\.36')) {
-        Add-Problem ("QQ 版本是 $qqVersion，NapCat 只支持 9.9.36。请卸载新版 QQ，再安装 runtime\installer\QQ_9.9.36_260924_x64_01.exe")
+        Add-Problem ("检测到 QQ $qqVersion，本包按 9.9.36 适配。请查看 docs\INSTALL.md 的版本说明。")
         return
     }
 
@@ -378,7 +377,7 @@ Start-Process -FilePath "`$n\NapCatWinBootMain.exe" -ArgumentList @('"' + `$qq +
 "@
     $encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($inner))
     try {
-        Start-Process powershell.exe -Verb RunAs `
+        Start-Process powershell.exe -Verb RunAs -WindowStyle Hidden `
             -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', $encoded) `
             -ErrorAction Stop | Out-Null
         Write-StartupLog '已请求管理员权限启动 QQ 接入（会弹一次 UAC）。'

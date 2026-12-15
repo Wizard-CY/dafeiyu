@@ -24,7 +24,7 @@ Copyright (C) 2026 YunShan_You（悠云山）
 | astrbot_plugin_listen_music | 0.1.3 | 未声明许可证 | 57Darling02 · https://github.com/57Darling02/astrbot_plugin_listen_music；仅 2.0.0 完整包含有 | 无 |
 | edge-tts | 7.3.1 | MIT + LGPL-3.0 | Christopher Dow / rany2 · https://github.com/rany2/edge-tts | `runtime/python/Lib/site-packages/edge_tts-*.dist-info` |
 | qqmusic-api-enhanced | 1.0.8 | MIT AND Apache-2.0 | © 2026 BakaGame | `backend/qqmusic/vendor/qqmusic-api-enhanced/LICENSE`、`LICENSES/Apache-2.0.txt` |
-| dafeiyu_diary（空间动态） | 1.2.0 | MIT | © 2026 cube-lover；本仓库保留许可文本 | `plugins/dafeiyu_diary/LICENSE` |
+| dafeiyu_diary（空间动态） | 1.2.0 | MIT | © 2026 cube-lover；本仓库保留许可文本 | [插件许可证](https://github.com/Wizard-CY/dafeiyu/blob/v2.1.0/plugins/dafeiyu_diary/LICENSE) |
 | QQ NT | 9.9.36 | 腾讯软件许可 | 腾讯 | 不授予任何再分发许可，见第 3.6 条 |
 
 ## 3. 再分发时要注意
@@ -39,7 +39,7 @@ Copyright (C) 2026 YunShan_You（悠云山）
 
 ## 4. 修改说明
 
-如果对 AstrBot 源码做过修改，按 AGPL-3.0 第 5 条在发布时标注修改内容和日期。截至 2.0.1，仓库里没有记录对 AstrBot 的本地补丁；如果你改了，请在这里列出日期、文件和改了什么。
+如果对 AstrBot 源码做过修改，按 AGPL-3.0 第 5 条在发布时标注修改内容和日期。2.1.0 沿用 2.0.1 完整包的 AstrBot 4.29.3 运行代码。本次变更集中在大肥鱼插件、启动和配置脚本、控制中心、升级工具与发行配置，详见 [更新记录](CHANGELOG.md)。
 
 ## 5. 说明
 

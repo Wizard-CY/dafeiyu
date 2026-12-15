@@ -50,7 +50,7 @@ gh run watch
 先准备一份干净的完整运行目录（从上一版 release 解压，或者从本机运行目录复制）。然后：
 
 ```powershell
-python tools\build_release.py --runtime "D:\path\to\clean\runtime-package" --out dist --zip
+python tools\build_release.py --runtime "D:\path\to\clean\runtime-package" --out dist --zip --update
 ```
 
 脚本会：
@@ -60,15 +60,16 @@ python tools\build_release.py --runtime "D:\path\to\clean\runtime-package" --out
 - 把 `plugins\dafeiyu_*` 和 `dafeiyu_state.py` 放进 `runtime\AstrBot-4.29.3\data\`；
 - 默认排除 `runtime\installer\`（QQ 安装包）、`astrbot_plugin_listen_music`、聊天数据库、记忆、日志、备份、cookie、`paths.local.ps1`；
 - 检查 `cmd_config.json` 里没有 Key / 密码；
-- `--zip` 时生成 `dist\dafeiyu-<version>-full.zip` 和 `.sha256`。
+- `--zip` 生成 `dist\dafeiyu-<version>-full.zip` 和 `.sha256`。`--update` 同时生成适用于 2.0.1 的离线升级包及校验文件。
+- 复核两个 ZIP 的 CRC、清单和 SHA-256。在全新目录运行首次配置，在另一份带合成账号的旧包验证预览、取消、升级和重复执行。
 
 如果脚本报“发现疑似密钥”，不要绕过，先把运行目录清干净。
 
 ## 3. 发布
 
-- tag 用 annotated tag：`git tag -a v2.0.1 -m "2.0.1"`。
+- tag 用 annotated tag：`git tag -a v2.1.0 -m "2.1.0"`。
 - release note 写清楚：改了什么、包名、大小、SHA-256、是否包含 QQ 安装包。
-- 上传 zip 和 `.sha256`。
+- 将两个 ZIP 和各自的 `.sha256` 上传至草稿，核对文件大小和远端摘要后发布。
 - 确认 release 里没有 `QQ_9.9.36...exe`、没有 `data_v4.db`、没有 `cookie.json`。
 
 ## 4. 资产命名

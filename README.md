@@ -8,7 +8,20 @@
 
 QQ 上的一个 AI 聊天角色。底座是 [AstrBot](https://github.com/AstrBotDevs/AstrBot)，QQ 走 [NapCat](https://github.com/NapNeko/NapCatQQ) 的 OneBot v11，模型接 DeepSeek 或任意 OpenAI 兼容接口。
 
-**新版聊天功能已合入 `main`。** 好友私聊发 `大肥鱼菜单`，可以记待办、算日期、玩猜数字，也可以告诉她今天只想有人听听。
+## 下载大肥鱼 2.1.0
+
+| 你的情况 | 下载 | 解压后 |
+|---|---|---|
+| 第一次安装，或想在新目录重装 | [Windows x64 完整包](https://github.com/Wizard-CY/dafeiyu/releases/download/v2.1.0/dafeiyu-2.1.0-full.zip) | 双击 `大肥鱼.cmd`，首次选 1 配置，再选 2 启动。 |
+| 已有 2.0.1，想保留配置和聊天数据 | [2.0.1 离线升级包](https://github.com/Wizard-CY/dafeiyu/releases/download/v2.1.0/dafeiyu-2.1.0-update-from-2.0.1.zip) | 解压到新目录，双击 `更新大肥鱼.cmd`，选中原安装目录，预览后升级。 |
+
+[校验文件和版本说明](https://github.com/Wizard-CY/dafeiyu/releases/tag/v2.1.0) · [安装指南](docs/INSTALL.md) · [升级与回退](docs/CHAT.md#安装聊天更新)
+
+完整包自带运行环境，需另行准备 QQ 9.9.36 和模型 API Key。请使用专门的 QQ 小号。GitHub 自动生成的 Source code 压缩包只供开发使用。
+
+## 和她聊点什么
+
+好友私聊发送 `大肥鱼菜单`，就可以记待办、算日期、玩猜数字，或者告诉她今天只想有人听听。
 
 | 你发给她 | 她会做什么 |
 |---|---|
@@ -18,7 +31,7 @@ QQ 上的一个 AI 聊天角色。底座是 [AstrBot](https://github.com/AstrBot
 | `离元旦还有几天`、`30天后是周几` | 按北京时间直接算出日期和星期。 |
 | `帮我选 面条还是饺子`、`来玩猜数字` | 帮你抽一个，或开一局 1 到 100 的猜数字游戏。 |
 
-**已经装了 2.0.1？** [按更新指南预览并应用源码更新](docs/CHAT.md#安装聊天更新)。当前 [2.0.1 完整包](https://github.com/Wizard-CY/dafeiyu/releases/tag/v2.0.1) 保持原样，单独下载旧包不含上表功能。新装用户也可以在首次配置前应用更新。[查看完整指令](docs/CHAT.md)
+[查看完整指令](docs/CHAT.md#好友私聊)
 
 ![对话示例：接得住梗，也会吐槽](assets/screenshots/chat.png)
 
@@ -30,17 +43,13 @@ QQ 上的一个 AI 聊天角色。底座是 [AstrBot](https://github.com/AstrBot
 
 这个包最早是给自己用的，后来插件越写越多，就整理成了现在这样。**只适合自己玩，别拿主号上。**
 
-## 三分钟跑起来
+## 第一次启动
 
-> 实际第一次大概 15 分钟，时间主要花在装 QQ 和扫码上。
->
-> 2.0.1 起不再附带 QQ 安装包和 `listen_music`；点歌的 QQ 音乐部分不受影响，B 站兜底需要自己装。
-
-1. 去 [Releases](https://github.com/Wizard-CY/dafeiyu/releases/latest) 下载完整包（体积和 SHA-256 见 Release），解压到短一点的英文路径。2.0.1 的包解出来是 `dafeiyu-2.0.1` 目录。
-2. 双击 `scripts\setup.cmd`，按提示填机器人 QQ、主人 QQ、API Key。
-3. 装 QQ **9.9.36**（NapCat 只支持到这一版），关掉 QQ 自动更新。2.0.1 起不再附带 QQ 安装包，自己找 9.9.36 官方包；2.0.0 的旧包里还带着，SHA-256 在 [docs/INSTALL.md](docs/INSTALL.md)。
-4. 双击 `scripts\start.cmd`，会弹一次 UAC；QQ 登录窗口出来以后，用机器人小号扫码。
-5. 浏览器打开 `http://127.0.0.1:6099` 配 OneBot（`ws://127.0.0.1:6199/ws`），把机器人拉进群，在控制中心「群聊状态」里给她放权。
+1. 把完整包解压到较短的英文路径，例如 `D:\Apps\dafeiyu-2.1.0`。请保留整个目录结构。
+2. 双击根目录的 `大肥鱼.cmd`，选择 1。输入机器人和主人两个不同的 QQ 号，再输入模型密钥。输入密钥时，屏幕不显示字符。
+3. 自行准备 QQ 9.9.36。选择 3 检查安装、插件数量和配置。
+4. 选择 2 启动，按 Windows 提示确认管理员权限，再用机器人小号扫码登录。
+5. 在 `http://127.0.0.1:6099` 配置 OneBot 反向 WebSocket，地址为 `ws://127.0.0.1:6199/ws`。群聊需要在控制中心「群聊状态」里逐群开启。
 
 看到 `runtime\AstrBot-4.29.3\startup.log` 里出现 `aiocqhttp(OneBot v11) 适配器已连接`，就是通了。
 
@@ -59,11 +68,11 @@ QQ 上的一个 AI 聊天角色。底座是 [AstrBot](https://github.com/AstrBot
 
 ## 使用前请注意
 
-- 只支持 Windows 10/11 x64；QQ 必须 9.9.36，升级就断。
+- 适用于 Windows 10/11 x64，随包的 NapCat 按 QQ 9.9.36 适配。
 - 用程序登录 QQ 有被限制或封号的风险，别用主号。
 - 需要 DeepSeek 或 OpenAI 兼容接口的 API Key，会产生费用。
 - 路径太长或含特殊字符时，NapCat 注入可能失败；换短英文路径。
-- 新版源码默认不分享主人 QQ。旧的 2.0.1 完整包允许好友确认后取得号码。两者的区别和开关见 [隐私说明](docs/PRIVACY.md#主人联系方式)。
+- 2.1.0 默认不分享主人 QQ。旧的 2.0.1 完整包允许好友确认后取得号码。两者的区别和开关见 [隐私说明](docs/PRIVACY.md#主人联系方式)。
 - 个人项目，随缘维护；Issue 会看，不保证当天回。
 
 ## 仓库里有什么
@@ -116,4 +125,4 @@ AGPL 允许商用，但完整包里的 NapCat 不允许。所以：**代码可�
 
 ---
 
-维护者 YunShan_You（悠云山） · [更新记录](CHANGELOG.md)
+维护者 YunShan_You（悠云山） · 2.1.0 · [更新记录](CHANGELOG.md)

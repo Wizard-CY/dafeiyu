@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""大肥鱼 2.0 首次配置：替换机器人/主人 QQ，填 API Key。
+"""大肥鱼 2.1.0 首次配置：替换机器人/主人 QQ，填 API Key。
 
 整理 / 维护：YunShan_You（悠云山）
 
@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import argparse
+import getpass
 import json
 import re
 import sys
@@ -79,13 +80,15 @@ def iter_targets():
 
 def validate_qq(value: str) -> str:
     """校验 QQ 号格式。"""
-    if not re.fullmatch(r"\d{5,12}", value):
+    if not re.fullmatch(r"[1-9][0-9]{4,11}", value):
         raise SystemExit(f"QQ 号格式不对：{value}（应为 5-12 位数字）")
+    if value in (BOT_PLACEHOLDER, OWNER_PLACEHOLDER):
+        raise SystemExit("请输入自己的实际 QQ 号，不能使用模板占位符。")
     return value
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="大肥鱼 2.0 首次配置 · YunShan_You（悠云山）")
+    parser = argparse.ArgumentParser(description="大肥鱼 2.1.0 首次配置 · YunShan_You（悠云山）")
     parser.add_argument("--bot", help="机器人 QQ（要登录的小号）")
     parser.add_argument("--owner", help="主人 QQ（你自己）")
     parser.add_argument("--api", help="DeepSeek / OpenAI 兼容接口的 API Key")
@@ -93,12 +96,29 @@ def main() -> None:
     parser.add_argument("--dry-run", action="store_true", help="只显示将修改的文件")
     args = parser.parse_args()
 
-    print("大肥鱼 2.0 · 首次配置（YunShan_You / 悠云山）")
+    print("大肥鱼 2.1.0 · 首次配置（YunShan_You / 悠云山）")
     bot = validate_qq(args.bot or ask("机器人 QQ（要登录的小号）"))
     owner = validate_qq(args.owner or ask("主人 QQ（你自己）"))
     if bot == owner:
         raise SystemExit("机器人和主人不能是同一个 QQ")
-    api = args.api or ask("API Key（可先留空，之后在 cmd_config.json 里填）", "")
+    guard = DATA / "plugins" / "dafeiyu_guard" / "main.py"
+    if guard.is_file():
+        existing = dict(re.findall(
+            r"""^(OWNER|SELF)\s*=\s*['"]([0-9]{5,12})['"]\s*$""",
+            guard.read_text(encoding="utf-8-sig"), re.M,
+        ))
+        if existing not in ({"OWNER": OWNER_PLACEHOLDER, "SELF": BOT_PLACEHOLDER}, {"OWNER": owner, "SELF": bot}):
+            raise SystemExit("这个目录已经配置了其他账号。为了保护原有数据，请把新账号配置在另一份完整包里。")
+    cfg_path = DATA / "cmd_config.json"
+    try:
+        cfg = json.loads(cfg_path.read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError) as exc:
+        raise SystemExit(f"配置文件无法读取，未改动任何文件。{exc}") from exc
+    if not isinstance(cfg, dict) or not isinstance(cfg.get("platform"), list):
+        raise SystemExit("配置文件缺少平台设置，未改动任何文件。")
+    api = args.api
+    if api is None:
+        api = getpass.getpass("API Key（输入不显示，可留空稍后填写）：").strip()
     token = args.token or ""
 
     changed = []
@@ -115,9 +135,7 @@ def main() -> None:
             if not args.dry_run:
                 write_text(path, text, bom)
 
-    cfg_path = DATA / "cmd_config.json"
     try:
-        cfg = json.loads(cfg_path.read_text(encoding="utf-8-sig"))
         if api:
             for source in cfg.get("provider_sources", []):
                 source["key"] = [api]
@@ -145,7 +163,7 @@ def main() -> None:
         print("提醒：还没填 API Key，启动前记得在 cmd_config.json 里补。")
     if not token:
         print("提醒：OneBot token 留空也能用，但建议在 NapCat WebUI 和 cmd_config.json 里设成同一个随机值。")
-    print("下一步：按 README 第 4 节安装 QQ 9.9.36，然后运行 scripts\\start.cmd。")
+    print("准备好 QQ 9.9.36 后，打开根目录的「大肥鱼.cmd」，选择「启动大肥鱼」。")
 
 
 if __name__ == "__main__":

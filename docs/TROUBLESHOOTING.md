@@ -48,7 +48,7 @@ runtime\logs\启动.log
    - **API Key 没填**：`cmd_config.json` 里 `provider_sources[0].key` 还是空的。
    - **杀软删了 `NapCatWinBootHook.dll` 或 `python.exe`**：看隔离区，恢复后加白名单。
    - **没有管理员权限**：NapCat 需要 UAC 授权；右键 `start.cmd` 用管理员运行一次。
-   - **路径/QQ 安装路径里有空格**：2.0 当前这版已经修好；如果朋友手里是旧包，用新包的 `scripts` 目录覆盖过去。
+   - **路径/QQ 安装路径里有空格**：2.0 当前这版已经修好；如果仍在使用 2.0.1，请按 [升级步骤](CHAT.md#安装聊天更新) 迁移，保留本地账号。
 
 > 如果提示「找不到 PowerShell」或 `start.ps1` 根本打不开，把 `scripts\diagnose.cmd` 也发不过去时，直接看 `runtime\logs\launcher.log` 里 `powershell.exe` 的报错。
 
@@ -85,7 +85,7 @@ netstat -ano | findstr "6099 6199"
 5. NapCat 和 `cmd_config.json` 的 token 是否一致（都为空也可以）。
 6. `cmd_config.json` 里平台 id 还是不是 `dafeiyu-qq`。
 7. 看 `runtime\napcat-shell\startup.log` 有没有 `KickedOffLine`、`LoginError`。
-8. 确认 NapCat 的 chunk 在：`runtime\napcat-shell\conout-wiJ7YKRd.js`。`napcat.mjs` 第一行会 `import` 它，缺了会卡在 QQ 注入阶段；这个文件不能删。旧包缺这个文件的话，用完整的 2.0版本 重新解压。
+8. 确认 NapCat 的 chunk 在：`runtime\napcat-shell\conout-wiJ7YKRd.js`。`napcat.mjs` 第一行会 `import` 它，缺了会卡在 QQ 注入阶段；这个文件不能删。旧包缺这个文件的话，请重新解压 2.1.0 完整包。
 
 如果 6099 / 6199 都正常，但 QQ 窗口一直不出现或者注入失败，先把整个文件夹改成一个短的英文目录（例如 `D:\dafeiyu`）再试。NapCat 的注入 DLL 对少数中文/特殊字符路径不友好；这是路径问题，不是包坏了。
 
