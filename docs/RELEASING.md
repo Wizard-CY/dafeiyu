@@ -42,6 +42,7 @@ gh run watch
 - `python tools/sync_plugins.py --check` 应该通过；不通过就先同步。
 - `python -m compileall -q scripts plugins tests`。
 - `python -m pytest -q`。
+- 在装有运行依赖的 Windows Python 3.12 下运行 `python -B tools/test_chat.py`，确认合成 QQ 事件通过。
 - `python tools/check_secrets.py`。
 
 ## 2. 组装
@@ -54,7 +55,7 @@ python tools\build_release.py --runtime "D:\path\to\clean\runtime-package" --out
 
 脚本会：
 
-- 复制运行时的 `runtime\`、`backend\`、`data\music_library\`；
+- 复制运行时的 `runtime\` 和 `backend\`，新建空的 `data\music_library\`。`assets\` 只复制 `PUBLIC_ASSETS` 列出的公开资源。
 - 用仓库里的 `scripts\`、`docs\`、`assets\`、`LICENSES\`、根目录文档覆盖；
 - 把 `plugins\dafeiyu_*` 和 `dafeiyu_state.py` 放进 `runtime\AstrBot-4.29.3\data\`；
 - 默认排除 `runtime\installer\`（QQ 安装包）、`astrbot_plugin_listen_music`、聊天数据库、记忆、日志、备份、cookie、`paths.local.ps1`；

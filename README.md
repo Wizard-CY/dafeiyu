@@ -8,6 +8,18 @@
 
 QQ 上的一个 AI 聊天角色。底座是 [AstrBot](https://github.com/AstrBotDevs/AstrBot)，QQ 走 [NapCat](https://github.com/NapNeko/NapCatQQ) 的 OneBot v11，模型接 DeepSeek 或任意 OpenAI 兼容接口。
 
+**新版聊天功能已合入 `main`。** 好友私聊发 `大肥鱼菜单`，可以记待办、算日期、玩猜数字，也可以告诉她今天只想有人听听。
+
+| 你发给她 | 她会做什么 |
+|---|---|
+| `待办 明天 取快递` → `我的待办` | 把事情记在自己的清单里，按日期排列。也可以引用自己发过的纯文字，说「记为待办」。 |
+| `树洞模式` | 接下来 20 分钟用文字倾听，少追问。明确问办法时仍会给建议。 |
+| `只发文字`、`简短模式`、`聊天偏好` | 为每个好友分别记住回复习惯，发 `恢复默认聊天` 就能还原。 |
+| `离元旦还有几天`、`30天后是周几` | 按北京时间直接算出日期和星期。 |
+| `帮我选 面条还是饺子`、`来玩猜数字` | 帮你抽一个，或开一局 1 到 100 的猜数字游戏。 |
+
+**已经装了 2.0.1？** [按更新指南预览并应用源码更新](docs/CHAT.md#安装聊天更新)。当前 [2.0.1 完整包](https://github.com/Wizard-CY/dafeiyu/releases/tag/v2.0.1) 保持原样，单独下载旧包不含上表功能。新装用户也可以在首次配置前应用更新。[查看完整指令](docs/CHAT.md)
+
 ![对话示例：接得住梗，也会吐槽](assets/screenshots/chat.png)
 
 ![控制中心总览：运行状态、QQ 接入、今日互动和常用操作](assets/screenshots/status.png)
@@ -37,7 +49,7 @@ QQ 上的一个 AI 聊天角色。底座是 [AstrBot](https://github.com/AstrBot
 ## 她会什么
 
 - 私聊聊天、安慰、讲题、翻译/改写；每个好友每天 75 条，主人不限量。
-- 群聊：@ 和引用必回，普通消息按概率接话；每个群独立记忆，默认 120 条/天。
+- 群聊按群设置，默认每天 120 条。开启后优先处理真实 @ 和对她的引用，受冷却和额度限制。不同群可以同时处理消息。
 - 表情包、语音条、点歌（QQ 音乐优先；B 站兜底要自己装 `astrbot_plugin_listen_music`）。
 - 每天 21:00 左右发一条空间动态，会回自己动态下的评论。
 - 记忆：私聊/群聊分开记，每天 22:00 提炼，下线前也会先提炼再备份。
@@ -51,12 +63,12 @@ QQ 上的一个 AI 聊天角色。底座是 [AstrBot](https://github.com/AstrBot
 - 用程序登录 QQ 有被限制或封号的风险，别用主号。
 - 需要 DeepSeek 或 OpenAI 兼容接口的 API Key，会产生费用。
 - 路径太长或含特殊字符时，NapCat 注入可能失败；换短英文路径。
-- 私聊里对方明确索要时，她默认会把你的 QQ 给对方（`assets/persona.md` 第 31 行）。不想这样就把那段删掉。
+- 新版源码默认不分享主人 QQ。旧的 2.0.1 完整包允许好友确认后取得号码。两者的区别和开关见 [隐私说明](docs/PRIVACY.md#主人联系方式)。
 - 个人项目，随缘维护；Issue 会看，不保证当天回。
 
 ## 仓库里有什么
 
-- `plugins/`：18 个 `dafeiyu_*` 插件的源码，改她主要改这里。
+- `plugins/` 里有 19 个 `dafeiyu_*` 插件。新版群聊快捷指令位于 `dafeiyu_qq_tools`。
 - `scripts/`：启动、配置、备份、控制中心。
 - `docs/`：安装、配置、排障、隐私、升级。
 - `runtime/AstrBot-4.29.3/`：AstrBot 4.29.3 的源码。
@@ -66,6 +78,7 @@ QQ 上的一个 AI 聊天角色。底座是 [AstrBot](https://github.com/AstrBot
 
 ## 文档
 
+- [聊天更新和指令示例](docs/CHAT.md)
 - [安装](docs/INSTALL.md)
 - [配置](docs/CONFIGURATION.md)
 - [排障](docs/TROUBLESHOOTING.md)
@@ -103,4 +116,4 @@ AGPL 允许商用，但完整包里的 NapCat 不允许。所以：**代码可�
 
 ---
 
-维护：YunShan_You（悠云山） · 2.0.1
+维护者 YunShan_You（悠云山） · [更新记录](CHANGELOG.md)

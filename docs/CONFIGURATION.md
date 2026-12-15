@@ -2,6 +2,8 @@
 
 所有 `data/` 都指 `runtime\AstrBot-4.29.3\data\`。
 
+待办、小游戏、树洞和回复偏好的用法见 [聊天指令](CHAT.md)。主人 QQ 分享默认关闭，按需在 [隐私设置](PRIVACY.md#主人联系方式) 中开启。
+
 ## 1. 占位符
 
 | 占位符 | 含义 |
@@ -78,7 +80,7 @@
 | 文件 | 作用 |
 |---|---|
 | `dafeiyu_groups.json` | 群注册表：群号、群名、模式、是否自动发现 |
-| `dafeiyu_group_controls.json` | 每个群开关，`true` 说话 / `false` 只回 @ 和引用 |
+| `dafeiyu_group_controls.json` | 每个群的聊天开关。新版中 `false` 也关闭 @、引用触发的普通聊天和群快捷指令 |
 | `dafeiyu_group_limits.json` | `default_daily`（默认 120）和每群上限，0 表示无限 |
 | `dafeiyu_group_settings.json` | 回复欲望 / 表情频率 / 语音频率，百分比，100 默认 |
 | `dafeiyu_group_counts.json` | 今日已回条数 |
@@ -93,6 +95,7 @@
 ```json
 {
   "enable": true,
+  "engine": "edge",
   "voice": "zh-CN-XiaoyiNeural",
   "rate": "+6%",
   "pitch": "+18Hz",
@@ -108,6 +111,24 @@
 - `daily_cap`：每天最多发多少条。
 - `max_chars`：超过多少字不转。
 - `voice`：Edge TTS 音色，例如 `zh-CN-XiaoyiNeural`。
+
+这是开启语音的示例。2.0.1 完整包沿用原有语音设置，新版插件在没有配置时默认关闭。选择 `edge` 时由微软服务朗读。若已有自己的 Breeze 服务，可将 `engine` 改成 `breeze`，用 `breeze_url` 指定服务地址（默认 `http://127.0.0.1:9000`），用 `breeze_voice` 指定已配置的音色。请求失败时保留原文字。
+
+发「给我发条语音」后，最多将两条合适的短回复转成语音。此偏好仍受总开关、群设置、静默时段和每日额度限制。翻译、解题、树洞等需要保留文字的回复优先用文字。
+
+### 图片自动标注
+
+默认关闭。只想用内置表情、手动维护的大肥鱼表情或已有索引时，无需配置。打开后会向支持图片的模型发送缩略图或抽帧，可能涉及好友发来的图片。确认可以处理这些图片后，再创建 `data/dafeiyu_sticker_tags.json`。
+
+```json
+{
+  "auto_tag": true,
+  "frames": 3,
+  "max_side": 340
+}
+```
+
+默认使用现有模型配置。要独立设置标注服务，可以使用 `DAFEIYU_STICKER_API`、`DAFEIYU_STICKER_MODEL` 和 `DAFEIYU_STICKER_KEY` 环境变量。换用不同接口地址时，插件不会将原聊天服务的密钥传过去。将 `auto_tag` 改为 `false` 后重启即可关闭。
 
 ## 7. 断线重连
 

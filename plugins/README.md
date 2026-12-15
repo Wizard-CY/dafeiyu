@@ -1,5 +1,7 @@
 # plugins/
 
+`main` 有 19 个插件。`dafeiyu_style` 处理私聊菜单、个人待办、聊天偏好和小游戏，`dafeiyu_group` 管理群聊，`dafeiyu_qq_tools` 负责真实 @ 后的群快捷指令。公开版快捷插件不含群管理、账号写入或定时私聊功能。[使用指南](../docs/CHAT.md)
+
 这里是大肥鱼自己的插件源码。运行时它们在 `runtime/AstrBot-4.29.3/data/plugins/`，发版或本地调试时用脚本同步过去：
 
 ```powershell
